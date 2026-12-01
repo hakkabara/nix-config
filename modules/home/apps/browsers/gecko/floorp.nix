@@ -17,6 +17,35 @@ let
   bookmarks = import ./bookmarks.nix;
   bookmarkPolicies = lib.optionalAttrs cfg.bookmarks.manager.enable bookmarks.policies;
 
+  # Floorp 12.21.1 silently drops Ctrl+T, the "+" button and
+  # "New Tab" while workspace/container setup is pending
+  # (Floorp-Projects/Floorp#3029, fixed in 12.21.2 by #3136).
+  # nixpkgs still ships 12.21.1, so pin the fixed upstream release.
+  # The version guard drops this override by itself as soon as
+  # nixpkgs carries the pinned release or a newer one.
+  floorpFixedVersion = "12.21.3";
+
+  floorpPackage =
+    if
+      pkgs.stdenv.hostPlatform.system == "x86_64-linux"
+      && lib.versionOlder pkgs.floorp-bin-unwrapped.version floorpFixedVersion
+    then
+      # Same wrapper call as nixpkgs' own floorp-bin attribute.
+      pkgs.wrapFirefox
+        (pkgs.floorp-bin-unwrapped.overrideAttrs {
+          version = floorpFixedVersion;
+
+          src = pkgs.fetchurl {
+            url = "https://github.com/Floorp-Projects/Floorp/releases/download/v${floorpFixedVersion}/floorp-linux-x86_64.tar.xz";
+            hash = "sha256-CLCsH1WN1A6ZQat6i2/VE22Mwn9E5kL3iHaxDFJkQHM=";
+          };
+        })
+        {
+          pname = "floorp-bin";
+        }
+    else
+      pkgs.floorp-bin;
+
   # Floorp-only browser policies.
   floorpPolicies = {
     # Disable Firefox/Floorp's built-in IP Protection / VPN feature.
@@ -477,6 +506,7 @@ in
 
   programs.floorp = {
     enable = cfg.floorp.enable;
+    package = floorpPackage;
 
     # Firefox-compatible baseline shared with Firefox.
     policies = lib.recursiveUpdate (lib.recursiveUpdate (lib.recursiveUpdate shared.policies bookmarkPolicies) floorpPolicies) cfg.overrides.floorp.policies;
