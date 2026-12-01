@@ -25,17 +25,21 @@ let
   # nixpkgs carries the pinned release or a newer one.
   floorpFixedVersion = "12.21.3";
 
+  # Hosts choose the package set (stable or unstable) through
+  # hakkabara.browsers.gecko.floorp.packageSet.
+  floorpPkgs = cfg.floorp.packageSet;
+
   floorpPackage =
     if
-      pkgs.stdenv.hostPlatform.system == "x86_64-linux"
-      && lib.versionOlder pkgs.floorp-bin-unwrapped.version floorpFixedVersion
+      floorpPkgs.stdenv.hostPlatform.system == "x86_64-linux"
+      && lib.versionOlder floorpPkgs.floorp-bin-unwrapped.version floorpFixedVersion
     then
       # Same wrapper call as nixpkgs' own floorp-bin attribute.
-      pkgs.wrapFirefox
-        (pkgs.floorp-bin-unwrapped.overrideAttrs {
+      floorpPkgs.wrapFirefox
+        (floorpPkgs.floorp-bin-unwrapped.overrideAttrs {
           version = floorpFixedVersion;
 
-          src = pkgs.fetchurl {
+          src = floorpPkgs.fetchurl {
             url = "https://github.com/Floorp-Projects/Floorp/releases/download/v${floorpFixedVersion}/floorp-linux-x86_64.tar.xz";
             hash = "sha256-CLCsH1WN1A6ZQat6i2/VE22Mwn9E5kL3iHaxDFJkQHM=";
           };
@@ -44,7 +48,7 @@ let
           pname = "floorp-bin";
         }
     else
-      pkgs.floorp-bin;
+      floorpPkgs.floorp-bin;
 
   # Floorp-only browser policies.
   floorpPolicies = {

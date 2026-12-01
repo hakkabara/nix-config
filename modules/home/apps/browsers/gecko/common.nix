@@ -190,6 +190,13 @@ in
     floorp = {
       enable = lib.mkEnableOption "Floorp";
 
+      packageSet = lib.mkOption {
+        type = lib.types.pkgs;
+        default = pkgs;
+        defaultText = lib.literalExpression "pkgs";
+        description = "Package set Floorp is taken from, for example nixos-unstable.";
+      };
+
       profileName = lib.mkOption {
         type = lib.types.str;
         default = "default";

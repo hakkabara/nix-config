@@ -23,7 +23,7 @@
 
   # Floorp from nixos-unstable on the SurfVM; the stable build caused
   # problems here after updates.
-  programs.floorp.package = pkgsUnstable.floorp-bin;
+  hakkabara.browsers.gecko.floorp.packageSet = pkgsUnstable;
 
   programs.thunderbird = {
     enable = true;
