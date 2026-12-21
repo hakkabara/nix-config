@@ -49,7 +49,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   installCheckPhase = ''
     runHook preInstallCheck
     out_help=$("$out/bin/pspy" --help 2>&1 || true)
-    printf '%s\n' "$out_help" | grep -qiE 'pspy|usage|interval'
+    # Here-string, not a pipe: grep -q exits on the first match, and the
+    # writer then fails with SIGPIPE under pipefail (flaky build).
+    grep -qiE 'pspy|usage|interval' <<<"$out_help"
     runHook postInstallCheck
   '';
 

@@ -57,7 +57,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   installCheckPhase = ''
     runHook preInstallCheck
     out_help=$("$out/bin/linpeas" -h 2>&1 || true)
-    printf '%s\n' "$out_help" | grep -qiE 'linpeas|usage|checks'
+    # Here-string, not a pipe: grep -q exits on the first match, and the
+    # writer then fails with SIGPIPE under pipefail (flaky build).
+    grep -qiE 'linpeas|usage|checks' <<<"$out_help"
     test -s "$out/share/peass/winPEASx64.exe"
     runHook postInstallCheck
   '';
