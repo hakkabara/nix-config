@@ -10,6 +10,11 @@
     # input must be selected explicitly through pkgsUnstable.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # Floorp was removed from nixpkgs in December 2026. Until a
+    # replacement is decided, Floorp alone comes from the last
+    # nixos-unstable revision that still had it (lock of 2026-11-21).
+    nixpkgs-floorp.url = "github:NixOS/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f";
+
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -70,6 +75,7 @@
     {
       nixpkgs,
       nixpkgs-unstable,
+      nixpkgs-floorp,
       home-manager,
       sops-nix,
       disko,
@@ -87,6 +93,8 @@
       # A second package set used only by modules that explicitly opt in.
       # `pkgs` remains the NixOS 26.05 stable package set.
       pkgsUnstable = nixpkgs-unstable.legacyPackages.${system};
+      # Frozen package set for Floorp only, see the inputs.
+      pkgsFloorp = nixpkgs-floorp.legacyPackages.${system};
       # Dedicated unstable package set for explicitly selected
       # proprietary applications such as TeamViewer.
       pkgsUnstableUnfree = import nixpkgs-unstable {
@@ -191,6 +199,7 @@
                 extraSpecialArgs = {
                   inherit
                     pkgsUnstable
+                    pkgsFloorp
                     zellij-tools
                     fluxer
                     ;
@@ -237,6 +246,7 @@
                   inherit
                     plasma-manager
                     pkgsUnstable
+                    pkgsFloorp
                     zellij-tools
                     fluxer
                     ;

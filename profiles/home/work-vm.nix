@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgsFloorp,
   ...
 }:
 
@@ -65,6 +66,9 @@
           profileDisplayName = lib.mkDefault "Work";
           profileId = lib.mkDefault 0;
           whatsappProfile.enable = lib.mkDefault false;
+
+          # Floorp left nixpkgs; frozen unstable set (see flake.nix inputs).
+          packageSet = lib.mkDefault pkgsFloorp;
 
           # Bookmarks toolbar always visible instead of hover-to-reveal.
           bookmarksBar.autoHide = lib.mkDefault false;

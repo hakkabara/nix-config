@@ -1,4 +1,4 @@
-{ pkgs, pkgsUnstable, ... }:
+{ pkgs, pkgsFloorp, ... }:
 
 {
   # SurfVM-specific application selection.
@@ -23,7 +23,7 @@
 
   # Floorp from nixos-unstable on the SurfVM; the stable build caused
   # problems here after updates.
-  hakkabara.browsers.gecko.floorp.packageSet = pkgsUnstable;
+  hakkabara.browsers.gecko.floorp.packageSet = pkgsFloorp;
 
   programs.thunderbird = {
     enable = true;
